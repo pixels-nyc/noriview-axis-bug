@@ -1,0 +1,38 @@
+                for event in host_state.pointer_events.drain(..) {
+                    match event {
+                        PointerEvent::MotionAbsolute { time, x, y } => {
+                            let norm_x = (x.max(0.0) / host_state.width as f64).min(1.0) * buffer_width as f64;
+                            let norm_y = (y.max(0.0) / host_state.height as f64).min(1.0) * buffer_height as f64;
+                            vp.motion_absolute(time, norm_x as u32, norm_y as u32, buffer_width, buffer_height);
+                        }
+                        PointerEvent::Button { time, button, state } => {
+                            vp.button(time, button, state);
+                        }
+                        // Axis contract: forward values and source unchanged. The host
+                        // libinput already applied the user's natural-scroll
+                        // preference; the headless slot has no libinput devices, so
+                        // it interprets these raw values as-is. Never negate here.
+                        PointerEvent::Axis {
+                            time,
+                            axis,
+                            value,
+                            source,
+                        } => {
+                            vp.axis_source(source);
+                            vp.axis(time, axis, value);
+                        }
+                        PointerEvent::AxisDiscrete {
+                            axis,
+                            value,
+                            discrete,
+                        } => {
+                            vp.axis_discrete(0, axis, value, discrete);
+                        }
+                        PointerEvent::AxisStop { time, axis } => {
+                            vp.axis_stop(time, axis);
+                        }
+                        PointerEvent::Frame => {
+                            vp.frame();
+                        }
+                    }
+                }

@@ -1,0 +1,23 @@
+            wl_pointer::Event::Axis { time, axis, value } => {
+                if let WEnum::Value(axis) = axis {
+                    let idx = usize::from(matches!(axis, wl_pointer::Axis::HorizontalScroll));
+                    state.last_axis_value[idx] = value;
+                    state.pointer_events.push(PointerEvent::Axis {
+                        time,
+                        axis,
+                        value,
+                        source: state.pending_axis_source.clone(),
+                    });
+                }
+            }
+            wl_pointer::Event::AxisDiscrete { axis, discrete } => {
+                if let WEnum::Value(axis) = axis {
+                    let idx = usize::from(matches!(axis, wl_pointer::Axis::HorizontalScroll));
+                    let value = state.last_axis_value[idx];
+                    state.pointer_events.push(PointerEvent::AxisDiscrete {
+                        axis,
+                        value,
+                        discrete,
+                    });
+                }
+            }
